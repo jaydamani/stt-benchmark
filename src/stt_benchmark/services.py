@@ -253,7 +253,7 @@ def create_elevenlabs() -> FrameProcessor:
         api_key=_get_env("ELEVENLABS_API_KEY"),
         settings=ElevenLabsRealtimeSTTService.Settings(
             model="scribe_v2_realtime",
-            language=Language.EN,
+            language=None,  # auto-detect: Lingala/French code-switching
         ),
     )
 
@@ -266,7 +266,7 @@ def create_elevenlabs_http(aiohttp_session: "aiohttp.ClientSession") -> FramePro
         api_key=_get_env("ELEVENLABS_API_KEY"),
         settings=ElevenLabsSTTService.Settings(
             model="scribe_v2",
-            language=Language.EN,
+            language=None,
         ),
     )
 
@@ -325,7 +325,7 @@ def create_google_gemini_3_5_transcribe_live() -> FrameProcessor:
         api_key=_get_env("GOOGLE_API_KEY"),
         settings=GeminiSTTService.Settings(
             model="gemini-3.5-transcribe-live",
-            languages=[Language.EN_US],
+            languages=[Language.LN, Language.FR],
         ),
     )
 
@@ -337,7 +337,7 @@ def create_google_gemini_transcribe_live_1() -> FrameProcessor:
         api_key=_get_env("GOOGLE_API_KEY"),
         settings=GeminiSTTService.Settings(
             model="gemini-transcribe-live-1",
-            languages=[Language.EN_US],
+            languages=[Language.LN, Language.FR],
         ),
     )
 
@@ -426,7 +426,7 @@ def create_openai() -> FrameProcessor:
         api_key=_get_env("OPENAI_API_KEY"),
         settings=OpenAISTTService.Settings(
             model="gpt-4o-mini-transcribe",
-            language=Language.EN,
+            language=None,
         ),
     )
 
@@ -438,7 +438,7 @@ def create_openai_realtime() -> FrameProcessor:
         api_key=_get_env("OPENAI_API_KEY"),
         settings=OpenAIRealtimeSTTService.Settings(
             model="gpt-4o-transcribe",
-            language=Language.EN,
+            language=None,
         ),
     )
 
@@ -450,7 +450,7 @@ def create_openai_gpt_live_transcribe() -> FrameProcessor:
         api_key=_get_env("OPENAI_API_KEY"),
         settings=OpenAIRealtimeSTTService.Settings(
             model="gpt-live-transcribe",
-            language=Language.EN,
+            language=None,
         ),
     )
 
@@ -462,7 +462,7 @@ def create_openai_gpt_realtime_whisper() -> FrameProcessor:
         api_key=_get_env("OPENAI_API_KEY"),
         settings=OpenAIRealtimeSTTService.Settings(
             model="gpt-realtime-whisper",
-            language=Language.EN,
+            language=None,
         ),
     )
 
@@ -548,8 +548,8 @@ def create_soniox_stt_rt_v6() -> FrameProcessor:
         api_key=_get_env("SONIOX_API_KEY"),
         settings=SonioxSTTService.Settings(
             model="stt-rt-v6",
-            language_hints=[Language.EN],
-            language_hints_strict=True,
+            language_hints=[Language.FR],
+            language_hints_strict=False,  # let it pick up Lingala too
         ),
     )
 

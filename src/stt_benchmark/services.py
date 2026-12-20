@@ -293,9 +293,10 @@ def create_gladia() -> FrameProcessor:
         api_key=_get_env("GLADIA_API_KEY"),
         region=os.getenv("GLADIA_REGION", "us-west"),
         settings=GladiaSTTService.Settings(
-            model="solaria-1",
+            model="solaria-1",  # solaria-3 does not support Lingala
             language_config=LanguageConfig(
-                languages=[Language.EN],
+                languages=[Language.LN, Language.FR],
+                code_switching=True,
             ),
             endpointing=0.01,
             pre_processing=PreProcessingConfig(

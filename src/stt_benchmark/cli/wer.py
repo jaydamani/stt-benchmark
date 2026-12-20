@@ -15,6 +15,7 @@ from rich.progress import (
 from rich.table import Table
 
 from stt_benchmark.config import get_config
+from stt_benchmark.evaluation.plain_wer import PlainWEREvaluator
 from stt_benchmark.evaluation.semantic_wer import SemanticWEREvaluator
 from stt_benchmark.models import ServiceName
 from stt_benchmark.services import parse_services_arg
@@ -74,7 +75,8 @@ def calculate_wer(
     And only counts errors that change meaning for an LLM agent.
 
     Requires:
-    - ANTHROPIC_API_KEY set in environment
+    - ANTHROPIC_API_KEY set in environment (without it, falls back to plain
+      WER computed locally, stored under its own judge label)
     - Ground truth generated (stt-benchmark ground-truth)
     """
     console.print("\n[bold blue]STT Benchmark - Calculate Semantic WER[/bold blue]\n")
@@ -82,12 +84,14 @@ def calculate_wer(
     if test:
         console.print("[yellow]Using test database[/yellow]\n")
 
-    # Check for Anthropic API key
+    # Without an Anthropic key, fall back to plain WER computed locally
     config = get_config()
-    if not config.anthropic_api_key:
-        console.print("[red]ANTHROPIC_API_KEY not set![/red]")
-        console.print("Set ANTHROPIC_API_KEY in your .env file or environment.")
-        raise typer.Exit(1)
+    use_plain = not config.anthropic_api_key
+    if use_plain:
+        console.print(
+            "[yellow]ANTHROPIC_API_KEY not set: falling back to plain WER (computed locally,"
+            " every word difference counts, not comparable with semantic WER).[/yellow]"
+        )
 
     # Determine database path
     db_path = None
@@ -106,8 +110,11 @@ def calculate_wer(
     if force_recalculate:
         console.print("[yellow]Force recalculate: ON[/yellow]")
 
-    console.print("\n[dim]Using Claude for semantic WER evaluation...[/dim]")
-    console.print("[dim]This evaluates errors that would impact LLM agent understanding.[/dim]\n")
+    if not use_plain:
+        console.print("\n[dim]Using Claude for semantic WER evaluation...[/dim]")
+        console.print(
+            "[dim]This evaluates errors that would impact LLM agent understanding.[/dim]\n"
+        )
 
     async def run():
         db = Database(db_path=db_path)
@@ -131,7 +138,11 @@ def calculate_wer(
 
         console.print(f"Ground truth coverage: {gt_count}/{sample_count} samples\n")
 
-        evaluator = SemanticWEREvaluator(db_path=db_path)
+        evaluator = (
+            PlainWEREvaluator(db_path=db_path)
+            if use_plain
+            else SemanticWEREvaluator(db_path=db_path)
+        )
         console.print(f"Judge: {evaluator.judge}\n")
 
         console.print("Warming prompt cache...", end=" ")
